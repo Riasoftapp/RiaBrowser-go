@@ -1,0 +1,82 @@
+PROJECT NAME: RiaBrowser
+
+TASK:
+Using PureBasic (v6.10 or higher), develop a portable, zero-cache HTML/Web application launcher named "RiaBrowser" for Windows with no external third-party DLL dependencies. It should combine Notepad-like simplicity with smart tab management, INI-based bookmarks, multi-language support, a Setup window, an About dialog, and a JavaScript-to-PureBasic local application runner.
+
+TECHNICAL ARCHITECTURE & PREREQUISITES:
+- Rendering Engine: Use PureBasic's native "WebViewGadget" powered by Microsoft Edge WebView2 Runtime.
+- WebView2 Runtime Official Download URL (include in documentation and About/Error fallback message):
+  https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download
+  (Direct Evergreen Bootstrapper: https://go.microsoft.com/fwlink/p/?LinkId=2124703 )
+- Portability: The application must be 100% portable. All configuration files (RiaBrowser.ini) and language files (lang\tr.ini, lang\en.ini) must reside in the executable's own directory (GetPathPart(ProgramFilename())). Never write to the Windows Registry or AppData.
+- Modular Project Structure: The project can be organized into clean, modular source files (e.g., RiaBrowser.pb as main executable, Settings.pb as a modular include or standalone helper window, About.pb, LangManager.pb) plus README_TR.md and README_EN.md documentation files.
+- Naming Convention: ALL variables, constants, structures, procedures, gadget IDs, INI keys, and object names in the source code MUST strictly be in English (e.g., MainWindow, UrlInput, BtnBack, TabPanel, StarredSites, SingleTabMode, Language).
+
+1. MAIN WINDOW, CLASSIC MENU, NAVIGATION & FULLSCREEN:
+- Window Title: "RiaBrowser"
+- Classic Windows Menu Bar (CreateMenu) with dynamic multi-language labels:
+  * "File" Menu: New Tab, Close Active Tab, Exit.
+  * "View" Menu: Fullscreen (F11), Show/Hide Address Bar.
+  * "Starred Sites" Menu: Dynamically populated from [StarredSites] in RiaBrowser.ini.
+  * "Tools" Menu: Settings (Setup), Clear Cache Now, Open RiaBrowser.ini (opens in Notepad).
+  * "Help" Menu: About RiaBrowser.
+- Navigation Bar (directly below the menu bar, left to right):
+  * "Back (<)", "Forward (>)", and "Reload (R)" buttons (executing history.back(), history.forward(), and location.reload() on the active WebViewGadget).
+  * URL Address Bar (StringGadget) — pressing Enter navigates to the entered URL.
+  * "Go" button and "Star (+)" button.
+- Keyboard Shortcuts (AddKeyboardShortcut):
+  * F5: Reload active tab.
+  * F11: Toggle borderless fullscreen mode (restores previous window size/state when pressed again).
+  * Ctrl+T: Open a new tab.
+  * Ctrl+W: Close the active tab.
+- Tab Container: Use PureBasic's "PanelGadget" below the navigation bar. Each tab hosts its own full-area "WebViewGadget".
+- Responsive Layout: On #PB_Event_SizeWindow, resize the navigation bar, PanelGadget, and all child WebViewGadget instances smoothly.
+
+2. RIABROWSER.INI CONFIGURATION & SETUP WINDOW:
+- On startup, load "RiaBrowser.ini" from the application directory. If missing, auto-generate it with default English-keyed sections:
+  [General]
+  StartUrl = http://localhost/index.html
+  SingleTabMode = 1
+  Language = tr
+  (Note: SingleTabMode = 1 focuses the existing tab if a Starred Site URL is already open; 0 always opens a new tab.)
+
+  [StarredSites]
+  Site1 = Local Dashboard|http://localhost/index.html
+  Site2 = App Launcher|http://localhost/apps.html
+  (Format: Key = DisplayName|URL)
+
+- Settings (Setup) Window (Modular):
+  * Accessible via "Tools -> Settings (Setup)". Can be implemented as a separate modal window module (Settings.pb) or standalone helper executable.
+  * Allows editing: StartUrl, SingleTabMode (Checkbox), Language selection (ComboBox listing available files in \lang\), and managing StarredSites (Add / Edit / Remove).
+  * Clicking "Save" writes changes to RiaBrowser.ini, immediately reloads the active UI language, and refreshes the "Starred Sites" menu.
+- Quick Bookmarking: Clicking the "Star (+)" button next to the address bar prompts for a Display Name and saves the current tab's URL directly under [StarredSites] in RiaBrowser.ini.
+
+3. MULTI-LANGUAGE SYSTEM (I18N):
+- Store language files inside a "\lang\" subfolder next to RiaBrowser.exe (e.g., lang\en.ini and lang\tr.ini). Auto-create default en.ini and tr.ini on first run if missing.
+- Every UI element (menus, buttons, tooltips, dialogs, Setup labels, About text, and status messages) must read its text dynamically from the selected language file specified by [General] -> Language in RiaBrowser.ini.
+
+4. SMART TAB BEHAVIOR:
+- Launch with a single tab loading [General] -> StartUrl (or ProgramParameter(0) if passed via command line).
+- Clicking an item in "Starred Sites":
+  * Check open tabs' URLs.
+  * If SingleTabMode = 1 and the URL is already open, switch focus (SetGadgetState) to that tab instead of opening a duplicate.
+  * Otherwise, open a new tab (AddGadgetItem) and load the URL.
+- Support closing tabs via middle-click or right-click context menu on the tab header (if the last tab closes, reset it to StartUrl rather than exiting the app).
+
+5. ZERO-CACHE MECHANISM:
+- On startup, create a unique temporary folder prefixed with "RiaBrowser_" inside GetTemporaryDirectory() and point WebViewGadget user data storage there.
+- "Tools -> Clear Cache Now" clears temporary session data on demand.
+- On exit (#PB_Event_CloseWindow), properly free all WebViewGadget instances and call DeleteDirectory() to wipe the temporary "RiaBrowser_" folder and all subdirectories completely from disk.
+
+6. JAVASCRIPT-TO-PUREBASIC APPLICATION BRIDGE:
+- Bind a JavaScript callback named "runApp" using BindWebViewCallback on every tab's WebViewGadget.
+- Calling window.runApp("C:\\path\\app.exe", "optional_args") in HTML/JS must trigger PureBasic's RunProgram() to launch local executables or scripts.
+
+7. ABOUT DIALOG & BILINGUAL DOCUMENTATION:
+- About Screen: Clicking "Help -> About RiaBrowser" opens a clean modal About window displaying:
+  * Application Name ("RiaBrowser"), Version, Portable & Zero-Cache status.
+  * Active WebView2 Runtime status and clickable official Microsoft WebView2 download link: https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download
+- Documentation Deliverables: Provide complete, well-structured documentation files in both English (README_EN.md) and Turkish (README_TR.md) covering installation, WebView2 runtime prerequisite link, portable folder layout, RiaBrowser.ini reference, multi-language customization, and window.runApp() JS usage examples.
+
+8. CODE QUALITY RULES:
+- Deliver complete, error-free, compilation-ready PureBasic source files with clear comments, strictly adhering to English identifiers throughout all code files.

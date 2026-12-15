@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RiaBrowser</title>
+  <style>/*__INLINE_CSS__*/</style>
+</head>
+<body>
+  <div id="chrome-root">
+    <!-- Navigation & Address Bar -->
+    <div id="nav-bar" class="nav-bar">
+      <div id="nav-controls" class="nav-controls">
+        <button id="btn-home" class="icon-btn home-btn" title="Startup Page" aria-label="Startup Page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-6h5v6"/></svg>
+        </button>
+        <button id="btn-back" class="icon-btn" title="Back" aria-label="Back">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+        </button>
+        <button id="btn-forward" class="icon-btn" title="Forward" aria-label="Forward">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+        </button>
+        <button id="btn-reload" class="icon-btn" title="Reload" aria-label="Reload">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
+        </button>
+      </div>
+      <div id="address-group" class="address-group">
+        <input id="url-input" type="text" spellcheck="false" autocomplete="off" placeholder="Enter URL..." />
+        <button id="btn-go" class="text-btn">Go</button>
+        <button id="btn-star" class="icon-btn star-btn" title="Star" aria-label="Star">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2.5 14.9 8.6 21.5 9.4 16.6 14 17.9 20.5 12 17.3 6.1 20.5 7.4 14 2.5 9.4 9.1 8.6 12 2.5"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab Strip -->
+    <div id="tab-bar" class="tab-bar">
+      <div id="tabs-list" class="tabs-list"></div>
+      <button id="btn-new-tab" class="tab-add-btn" title="New Tab" aria-label="New Tab">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+      </button>
+    </div>
+
+    <!-- Compact Inline Toast Strip -->
+    <div id="toast-bar" class="toast-bar hidden"></div>
+  </div>
+
+  <!-- Modal Backdrop -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <!-- Quick Star Modal -->
+    <div id="modal-star" class="modal-card modal-sm hidden" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 id="star-modal-title">Add to Starred Sites</h2>
+        <button class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-row">
+          <label for="star-name-input" id="lbl-star-name">Display Name</label>
+          <input id="star-name-input" type="text" />
+        </div>
+        <div class="field-row">
+          <label for="star-url-input" id="lbl-star-url">URL</label>
+          <input id="star-url-input" type="text" spellcheck="false" />
+        </div>
+        <div id="star-error" class="form-error hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-star-cancel" class="btn-secondary" data-close-modal>Cancel</button>
+        <button id="btn-star-ok" class="btn-primary">OK</button>
+      </div>
+    </div>
+
+    <!-- Settings (Setup) Modal -->
+    <div id="modal-settings" class="modal-card modal-lg hidden" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 id="settings-modal-title">Settings</h2>
+        <button class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-grid">
+          <div class="field-row">
+            <label for="set-start-url" id="lbl-set-startup">Startup URL</label>
+            <input id="set-start-url" type="text" spellcheck="false" />
+          </div>
+          <div class="field-row">
+            <label for="set-language" id="lbl-set-language">Language</label>
+            <select id="set-language"></select>
+          </div>
+        </div>
+
+        <div class="checks-grid">
+          <label class="check-item"><input id="set-single-tab" type="checkbox" /><span id="lbl-set-single-tab">SingleTabMode</span></label>
+          <label class="check-item"><input id="set-allow-runapp" type="checkbox" /><span id="lbl-set-allow-runapp">AllowRunApp</span></label>
+          <label class="check-item"><input id="set-ignore-cert" type="checkbox" /><span id="lbl-set-ignore-cert">IgnoreCertificateErrors</span></label>
+          <label class="check-item"><input id="set-show-cert-warn" type="checkbox" /><span id="lbl-set-show-cert-warn">ShowCertificateWarning</span></label>
+          <label class="check-item"><input id="set-show-addr" type="checkbox" /><span id="lbl-set-show-addr">ShowAddressBar</span></label>
+          <label class="check-item"><input id="set-show-nav" type="checkbox" /><span id="lbl-set-show-nav">ShowNavigationBar</span></label>
+        </div>
+
+        <div class="starred-section">
+          <div class="section-head">
+            <strong id="lbl-set-starred">Starred Sites</strong>
+            <div class="section-actions">
+              <button id="btn-site-add" class="btn-sm">Add</button>
+              <button id="btn-site-edit" class="btn-sm" disabled>Edit</button>
+              <button id="btn-site-remove" class="btn-sm btn-danger" disabled>Remove</button>
+            </div>
+          </div>
+
+          <div id="site-editor" class="site-editor hidden">
+            <input id="site-edit-name" type="text" placeholder="Name" />
+            <input id="site-edit-url" type="text" spellcheck="false" placeholder="http://localhost/..." />
+            <button id="btn-site-apply" class="btn-sm btn-primary">OK</button>
+            <button id="btn-site-cancel" class="btn-sm">Cancel</button>
+          </div>
+
+          <div id="starred-list" class="starred-list"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-settings-cancel" class="btn-secondary" data-close-modal>Cancel</button>
+        <button id="btn-settings-save" class="btn-primary">Save</button>
+      </div>
+    </div>
+
+    <!-- About Modal -->
+    <div id="modal-about" class="modal-card modal-sm hidden" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 id="about-modal-title">About RiaBrowser</h2>
+        <button class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body about-body">
+        <div class="about-title-row">
+          <span class="about-badge">RB</span>
+          <div>
+            <div class="about-app-name">RiaBrowser</div>
+            <div class="about-sub">Go + HTML/CSS + WebView2</div>
+          </div>
+        </div>
+        <div class="info-list">
+          <div class="info-line"><span class="info-key" id="lbl-about-version">Version</span><span id="val-about-version">1.0.0</span></div>
+          <div class="info-line"><span class="info-key" id="lbl-about-portable">Portable</span><span id="val-about-portable"></span></div>
+          <div class="info-line"><span class="info-key" id="lbl-about-zerocache">Zero-Cache</span><span id="val-about-zerocache"></span></div>
+          <div class="info-line"><span class="info-key" id="lbl-about-wv2">WebView2</span><span id="val-about-wv2"></span></div>
+        </div>
+        <div class="about-link-box">
+          <a id="about-wv2-link" href="#">Official Microsoft WebView2 Download</a>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-about-close" class="btn-primary" data-close-modal>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>/*__INLINE_JS__*/</script>
+</body>
+</html>
