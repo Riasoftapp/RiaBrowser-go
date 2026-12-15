@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 2026-12-15 (v1.0.6 — Varsayılan yıldızlı siteler)
+- Varsayılan `[StarredSites]` listesindeki `App Launcher` (`http://localhost/apps.html`) kaldırılıp yerine `Riasoft` (`https://riasoft.net`) ve `Paylas24` (`https://paylas24.com`) eklendi (`config.go`, `config_test.go`, `README_TR.md`, `README_EN.md`).
+
 ## 2026-12-15 (v1.0.5 — Yeni sekmede boş sayfa)
 - `+`, `Ctrl+T` ve `Dosya -> Yeni Sekme` ile açılan yeni sekmeler artık başlangıç sayfası yerine boş sayfa (`about:blank`) açıyor; sekme başlığı `Yeni Sekme` olarak kalıyor ve adres çubuğu temizlenip otomatik odaklanıyor. Ev (Home) düğmesi başlangıç adresini açmaya (zaten açıksa o sekmeye geçmeye) devam ediyor.
 

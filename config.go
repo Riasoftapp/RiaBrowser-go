@@ -61,7 +61,8 @@ func DefaultConfig() AppConfig {
 		WinMaximized:            false,
 		StarredSites: []StarredSite{
 			{Name: "Local Dashboard", URL: "http://localhost/index.html"},
-			{Name: "App Launcher", URL: "http://localhost/apps.html"},
+			{Name: "Riasoft", URL: "https://riasoft.net"},
+			{Name: "Paylas24", URL: "https://paylas24.com"},
 		},
 	}
 }

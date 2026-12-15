@@ -67,7 +67,8 @@ Maximized = 0
 
 [StarredSites]
 Site1 = Local Dashboard|http://localhost/index.html
-Site2 = App Launcher|http://localhost/apps.html
+Site2 = Riasoft|https://riasoft.net
+Site3 = Paylas24|https://paylas24.com
 ```
 
 - `SingleTabMode = 1`: Yıldızlı sitelerden açılan adres zaten bir sekmede açıksa yeni sekme açmak yerine o sekmeye geçer (`0` her zaman yeni sekme açar).

@@ -17,8 +17,11 @@ func TestConfigCreateAndRoundTrip(t *testing.T) {
 	if _, err := os.Stat(iniPath); err != nil {
 		t.Fatalf("RiaBrowser.ini was not auto-created: %v", err)
 	}
-	if cfg.Language != "tr" || !cfg.SingleTabMode || cfg.ShowCertificateWarning || len(cfg.StarredSites) != 2 {
+	if cfg.Language != "tr" || !cfg.SingleTabMode || cfg.ShowCertificateWarning || len(cfg.StarredSites) != 3 {
 		t.Fatalf("unexpected defaults: %+v", cfg)
+	}
+	if cfg.StarredSites[1].URL != "https://riasoft.net" || cfg.StarredSites[2].URL != "https://paylas24.com" {
+		t.Fatalf("unexpected default starred sites: %+v", cfg.StarredSites)
 	}
 
 	cfg.StartUrl = "https://localhost:8443/app"
