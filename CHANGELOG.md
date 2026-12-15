@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 2026-12-15 (v1.0.4 — GitHub yayını)
+- `.gitignore` ve `README.md` eklendi; `https://github.com/Riasoftapp/RiaBrowser-go` reposu herkese açık (`PUBLIC`) yapıldı, Wiki özelliği açıldı (`hasWikiEnabled: true`) ve kaynak kodlar `main` dalına yüklendi.
+
 ## 2026-12-15 (v1.0.4 — Başlangıç adresi tekil sekme ve belirgin SVG simgeler)
 - **Başlangıç adresi tekil sekme kuralı:** `browser.go` içinde `StartUrl` açık bir sekmede zaten varsa yeni sekme (`+`, `Ctrl+T`, `Dosya -> Yeni Sekme`) veya Home düğmesi ikinci kez aynı sekmeyi açmak yerine mevcut sekmeye odaklanıyor; açık değilse Home düğmesi etkin sekmede başlangıç sayfasını açıyor.
 - **Belirgin arayüz simgeleri:** `ui\index.html` ve `ui\styles.css` içinde sol taraftaki Ev (Home), Geri, İleri, Yenile simgeleri, Yıldız ve sağ taraftaki sekme ekleme (`+`) düğmesi kenarlıklı, belirgin satır içi SVG simgelerle yenilendi.
