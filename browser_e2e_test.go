@@ -352,35 +352,33 @@ func TestBrowserEndToEnd(t *testing.T) {
 		rectFS.Right-rectFS.Left, rectFS.Bottom-rectFS.Top,
 		rectAfter.Right-rectAfter.Left, rectAfter.Bottom-rectAfter.Top)
 
-	// 7. Test Smart Tabs: New Tab (Ctrl+T path), SingleTabMode focus existing, Middle-click close, Last-tab reset.
+	// 7. Test Smart Tabs: New Tab opens blank page (about:blank), Home opens StartUrl, SingleTabMode avoids duplicates, Middle-click closes tab, Last-tab resets to StartUrl.
 	runOnUI(func() { app.handleMenuCommand(cmdFileNewTab) })
-	waitUntil(t, "Tab 2 Start Page loaded", 6*time.Second, func() bool {
+	waitUntil(t, "Tab 2 blank page opened", 6*time.Second, func() bool {
 		var ok bool
 		runOnUI(func() {
 			tab := app.activeTab()
-			ok = len(app.tabs) == 2 && tab != nil && tab.Title == "Start Page"
+			ok = len(app.tabs) == 2 && tab != nil && strings.EqualFold(tab.URL, "about:blank") && !tab.Loading
 		})
 		return ok
 	})
-	// Switch back to Tab 1, then request New Tab again (StartUrl is already open in Tab 2) -> must focus Tab 2 without creating Tab 3.
-	runOnUI(func() {
-		app.selectTab(app.tabs[0].ID)
-		app.handleMenuCommand(cmdFileNewTab)
-	})
-	var tabCountAfterDupStart int
-	var activeAfterDupStart string
-	runOnUI(func() {
-		tabCountAfterDupStart = len(app.tabs)
-		activeAfterDupStart = app.activeTab().Title
-	})
-	if tabCountAfterDupStart != 2 || activeAfterDupStart != "Start Page" {
-		t.Fatalf("duplicate StartUrl prevention failed: tabs=%d active=%q", tabCountAfterDupStart, activeAfterDupStart)
+	urlBarOnBlank := evalChrome(`document.getElementById('url-input').value`)
+	if urlBarOnBlank != "" {
+		t.Fatalf("expected empty address bar on new blank tab, got %q", urlBarOnBlank)
 	}
 
-	// Switch back to Tab 1, click Home button -> must focus existing StartUrl Tab 2 without duplicating.
+	// Click Home button on blank Tab 2 -> loads StartUrl ("Start Page").
+	evalChrome(`(document.getElementById('btn-home').click(), 'home_clicked')`)
+	waitUntil(t, "Home button loaded Start Page on Tab 2", 6*time.Second, func() bool {
+		var ok bool
+		runOnUI(func() { ok = len(app.tabs) == 2 && app.activeTab().Title == "Start Page" })
+		return ok
+	})
+
+	// Switch back to Tab 1, click Home button again -> must focus existing StartUrl Tab 2 without duplicating.
 	runOnUI(func() { app.selectTab(app.tabs[0].ID) })
 	evalChrome(`(document.getElementById('btn-home').click(), 'home_clicked')`)
-	waitUntil(t, "Home button focused Start Page tab", 4*time.Second, func() bool {
+	waitUntil(t, "Home button focused existing Start Page tab", 4*time.Second, func() bool {
 		var ok bool
 		runOnUI(func() { ok = len(app.tabs) == 2 && app.activeTab().Title == "Start Page" })
 		return ok
@@ -400,7 +398,7 @@ func TestBrowserEndToEnd(t *testing.T) {
 	if tabCountAfterStar != 2 || activeAfterStar != "Start Page" {
 		t.Fatalf("SingleTabMode failed: tabs=%d active=%q", tabCountAfterStar, activeAfterStar)
 	}
-	t.Log("PASS [7a/10]: New Tab + Duplicate StartUrl prevention + Home focus + SingleTabMode verified")
+	t.Log("PASS [7a/10]: Blank New Tab (about:blank) + Home load/focus + SingleTabMode verified")
 
 	// Middle-click Tab 2 in Chrome DOM (auxclick button=1).
 	evalChrome(`(document.querySelectorAll('.tab-item')[1].dispatchEvent(new MouseEvent('auxclick', {button: 1, bubbles: true})), 'midclicked')`)

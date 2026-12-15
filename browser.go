@@ -378,8 +378,11 @@ func (app *BrowserApp) openNewTab(targetURL string, activate bool) {
 			app.syncUIState()
 		},
 		OnTitleChanged: func(title string) {
-			if strings.TrimSpace(title) != "" {
-				tab.Title = title
+			trimmed := strings.TrimSpace(title)
+			if trimmed != "" && !strings.EqualFold(trimmed, "about:blank") {
+				tab.Title = trimmed
+			} else if strings.EqualFold(tab.URL, "about:blank") {
+				tab.Title = app.lang.T("TabNew")
 			}
 			app.updateWindowTitle()
 			app.syncUIState()
@@ -398,7 +401,9 @@ func (app *BrowserApp) openNewTab(targetURL string, activate bool) {
 			if src := tab.WV.GetSource(); src != "" {
 				tab.URL = src
 			}
-			if title := tab.WV.GetDocumentTitle(); title != "" {
+			if strings.EqualFold(tab.URL, "about:blank") {
+				tab.Title = app.lang.T("TabNew")
+			} else if title := tab.WV.GetDocumentTitle(); title != "" && !strings.EqualFold(title, "about:blank") {
 				tab.Title = title
 			}
 			tab.CanGoBack = tab.WV.CanGoBack()
@@ -515,6 +520,14 @@ func (app *BrowserApp) openStarredSite(site StarredSite) {
 	app.openNewTab(target, true)
 }
 
+func (app *BrowserApp) openBlankTab() {
+	app.openNewTab("about:blank", true)
+	if app.chromeWV != nil {
+		app.chromeWV.Focus()
+		app.sendToChrome(map[string]any{"type": "focusAddressBar"})
+	}
+}
+
 func (app *BrowserApp) goHome() {
 	startURL := NormalizeURL(app.cfg.StartUrl)
 	for _, existing := range app.tabs {
@@ -583,7 +596,7 @@ func (app *BrowserApp) handleShortcut(vkey uint32) bool {
 		return true
 	case VK_T:
 		if isCtrlPressed() {
-			app.openNewTab(NormalizeURL(app.cfg.StartUrl), true)
+			app.openBlankTab()
 			return true
 		}
 	case VK_W:
@@ -611,7 +624,7 @@ func (app *BrowserApp) handleMenuCommand(cmdID int) {
 
 	switch cmdID {
 	case cmdFileNewTab:
-		app.openNewTab(NormalizeURL(app.cfg.StartUrl), true)
+		app.openBlankTab()
 	case cmdFileCloseTab:
 		app.closeTab(app.activeTabID)
 	case cmdFileExit:
@@ -697,7 +710,7 @@ func (app *BrowserApp) handleChromeMessage(raw string) {
 			t.WV.Reload()
 		}
 	case "newTab":
-		app.openNewTab(NormalizeURL(app.cfg.StartUrl), true)
+		app.openBlankTab()
 	case "selectTab":
 		app.selectTab(msg.TabID)
 	case "closeTab":

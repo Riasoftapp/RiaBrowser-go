@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 2026-12-15 (v1.0.5 — Yeni sekmede boş sayfa)
+- `+`, `Ctrl+T` ve `Dosya -> Yeni Sekme` ile açılan yeni sekmeler artık başlangıç sayfası yerine boş sayfa (`about:blank`) açıyor; sekme başlığı `Yeni Sekme` olarak kalıyor ve adres çubuğu temizlenip otomatik odaklanıyor. Ev (Home) düğmesi başlangıç adresini açmaya (zaten açıksa o sekmeye geçmeye) devam ediyor.
+
 ## 2026-12-15 (v1.0.4 — GitHub yayını)
 - `.gitignore` ve `README.md` eklendi; `https://github.com/Riasoftapp/RiaBrowser-go` reposu herkese açık (`PUBLIC`) yapıldı, Wiki özelliği açıldı (`hasWikiEnabled: true`) ve kaynak kodlar `main` dalına yüklendi.
 

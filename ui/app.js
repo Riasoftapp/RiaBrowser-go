@@ -188,7 +188,7 @@
     el.btnReload.classList.toggle("spinning", Boolean(tab && tab.loading));
 
     if (tab && document.activeElement !== el.urlInput) {
-      el.urlInput.value = tab.url || "";
+      el.urlInput.value = (tab.url && tab.url.toLowerCase() !== "about:blank") ? tab.url : "";
     }
     el.btnStar.classList.toggle("starred", Boolean(tab && isCurrentUrlStarred(tab.url)));
 
