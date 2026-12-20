@@ -1,0 +1,17 @@
+Title=RiaBrowser Kurulum (Setup)
+Text
+{
+RiaBrowser — Taşınabilir, sıfır önbellekli WebView2 masaüstü tarayıcısı.
+
+Kurulum klasörünü seçip "Yükle" (Install) düğmesine tıklayın.
+Masaüstü ve Başlat Menüsü kısayolları otomatik oluşturulacaktır.
+Mevcut RiaBrowser.ini ve RiaBrowser.vault dosyalarınız korunur.
+
+Gereksinim: Microsoft Edge WebView2 Runtime
+https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download
+}
+Path=C:\RiaBrowser
+SavePath
+Overwrite=1
+Shortcut=D, "RiaBrowser.exe", "", "RiaBrowser - Taşınabilir WebView2 Tarayıcı", "RiaBrowser"
+Shortcut=P, "RiaBrowser.exe", "RiaBrowser", "RiaBrowser - Taşınabilir WebView2 Tarayıcı", "RiaBrowser"

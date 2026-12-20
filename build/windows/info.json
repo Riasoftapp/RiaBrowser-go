@@ -1,0 +1,15 @@
+{
+  "fixed": {
+    "file_version": "1.2.2.0"
+  },
+  "info": {
+    "0000": {
+      "ProductVersion": "1.2.2",
+      "CompanyName": "RiaSoft",
+      "FileDescription": "RiaBrowser - Portable Zero-Cache WebView2 Browser",
+      "LegalCopyright": "Copyright (c) 2026 RiaSoft (GPL-3.0)",
+      "ProductName": "RiaBrowser",
+      "Comments": "Built with Go + HTML/CSS + WebView2"
+    }
+  }
+}

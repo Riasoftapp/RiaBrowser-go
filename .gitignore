@@ -1,0 +1,17 @@
+# Build outputs
+bin/
+*.exe
+!dist/*.exe
+*.syso
+
+# Local backups & runtime portable files
+_90_arsiv/
+RiaBrowser.ini
+RiaBrowser.vault
+lang/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
