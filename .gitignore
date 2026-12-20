@@ -1,7 +1,7 @@
 # Build outputs
 bin/
+dist/
 *.exe
-!dist/*.exe
 *.syso
 
 # Local backups & runtime portable files

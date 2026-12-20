@@ -38,11 +38,21 @@ RiaBrowser is built for developers, intranet portals, and local web testing work
   - `window.runApp(path, args)` JS-to-Go bridge to launch local Windows applications from trusted dashboards.
 - **Multi-Language (`TR` / `EN` + extensible `lang\*.ini`):** Switch live without restarting.
 
+## Screenshots / Ekran Görüntüleri
+
+**Main Window & Multi-Tab Toolbar (with RiaVault 3-account badge)**
+![RiaBrowser Main Window](docs/screenshots/riabrowser-main.png)
+
+**RiaVault — Multi-Account Picker**
+![RiaBrowser RiaVault Account Picker](docs/screenshots/riabrowser-vault-picker.png)
+
 ## Download / İndirme
 
-- **GitHub Releases (Recommended):** [Releases → v1.2.2](https://github.com/Riasoftapp/RiaBrowser-go/releases/latest)
-- **Direct Installer (WinRAR SFX — preserves existing `RiaBrowser.ini` & `RiaBrowser.vault`):** [dist/RiaBrowser-v1.2.2-Setup.exe](dist/RiaBrowser-v1.2.2-Setup.exe)
-- **Portable ZIP:** [dist/RiaBrowser-v1.2.2-portable.zip](dist/RiaBrowser-v1.2.2-portable.zip)
+Download the latest release binaries from **GitHub Releases**:
+
+- **Latest Release (Setup EXE + Portable ZIP):** [GitHub Releases → v1.2.2](https://github.com/Riasoftapp/RiaBrowser-go/releases/latest)
+  - `RiaBrowser-v1.2.2-Setup.exe` — WinRAR SFX installer (folder picker + Desktop & Start Menu shortcuts; preserves existing `RiaBrowser.ini` & `RiaBrowser.vault`)
+  - `RiaBrowser-v1.2.2-portable.zip` — Extract and run anywhere
 
 ## Quick Build / Hızlı Derleme
 

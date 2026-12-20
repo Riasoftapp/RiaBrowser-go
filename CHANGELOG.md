@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 2026-12-21 (v1.2.2 — README canlı ekran görüntüleri ve `dist/` git temizliği)
+- **Canlı uygulama ekran görüntüleri:** `docs\screenshots\riabrowser-main.png` (ana pencere, sekmeler, 3 hesap rozetli yeşil Anahtar düğmesi) ve `docs\screenshots\riabrowser-vault-picker.png` (RiaVault Hesap Seç penceresi) yakalanıp `README.md` içine eklendi.
+- **`dist/` git takibinden çıkarıldı:** `.gitignore` içine `dist/` eklendi ve ikili kurulum paketleri git deposundan çıkarıldı; indirme bağlantıları yalnızca **GitHub Releases** (`v1.2.2`) sayfasına yönlendirildi.
+
 ## 2026-12-21 (v1.2.2 — Açık kaynak GPL-3.0 yayını ve GitHub Release)
 - **Açık kaynak lisansı:** Resmî **GNU General Public License v3.0 (`LICENSE`)** ve katkı rehberi (`CONTRIBUTING.md`) eklendi; `LICENSE` kurulum ve taşınabilir ZIP paketlerine dahil edildi.
 - **Anonimleştirilmiş test verileri:** `vault_test.go` ve `browser_e2e_test.go` içindeki kişisel test e-postaları ve örnek site adları anonim `example.com` / `example.local` verileriyle değiştirildi.
