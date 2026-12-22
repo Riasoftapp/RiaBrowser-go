@@ -12,7 +12,7 @@ import (
 
 const (
 	AppName           = "RiaBrowser"
-	AppVersion        = "1.2.2"
+	AppVersion        = "1.3.0"
 	WebView2Download  = "https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download"
 	WebView2DirectURL = "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
 )

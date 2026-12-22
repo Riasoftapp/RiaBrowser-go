@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 2026-12-22 (v1.3.0 — Otomatik Güncelleme ve SHA-256 Doğrulama)
+- **GitHub Releases otomatik güncelleme (`updater.go`):** Başlangıçta asenkron güncelleme kontrolü ve **Yardım → Güncellemeleri Denetle...** menü komutu eklendi (`win32.go`, `browser.go`, `lang.go`).
+- **SHA-256 doğrulamalı taşınabilir güncelleme:** GitHub `/releases/latest` üzerinden sürüm karşılaştırması yapar, sürüm notlarını gösterip kullanıcı onayı alır, `*-portable.zip` paketini indirip SHA-256 özetini doğrular.
+- **Veri koruyucu güncelleme yardımcısı (`--apply-update`):** Uygulamayı kapatıp yeni dosyaları uygular, `RiaBrowser.ini` ve `RiaBrowser.vault` dosyalarını korur ve uygulamayı yeniden başlatır. Yazma izni yoksa kullanıcıyı manuel indirme sayfasına yönlendirir.
+- **Paketleme:** `sh\kurulum-olustur.ps1` `RiaBrowser-v1.3.0-Setup.exe`, `RiaBrowser-v1.3.0-portable.zip` ve `RiaBrowser-v1.3.0-SHA256SUMS.txt` dosyalarını üretir.
+
 ## 2026-12-21 (v1.2.2 — README canlı ekran görüntüleri ve `dist/` git temizliği)
 - **Canlı uygulama ekran görüntüleri:** `docs\screenshots\riabrowser-main.png` (ana pencere, sekmeler, 3 hesap rozetli yeşil Anahtar düğmesi) ve `docs\screenshots\riabrowser-vault-picker.png` (RiaVault Hesap Seç penceresi) yakalanıp `README.md` içine eklendi.
 - **`dist/` git takibinden çıkarıldı:** `.gitignore` içine `dist/` eklendi ve ikili kurulum paketleri git deposundan çıkarıldı; indirme bağlantıları yalnızca **GitHub Releases** (`v1.2.2`) sayfasına yönlendirildi.

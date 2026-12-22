@@ -134,6 +134,21 @@
     valAboutWv2: document.getElementById("val-about-wv2"),
     aboutWv2Link: document.getElementById("about-wv2-link"),
     btnAboutClose: document.getElementById("btn-about-close"),
+
+    modalUpdate: document.getElementById("modal-update"),
+    updateModalTitle: document.getElementById("update-modal-title"),
+    updateLeadText: document.getElementById("update-lead-text"),
+    lblUpdateCurrent: document.getElementById("lbl-update-current"),
+    valUpdateCurrent: document.getElementById("val-update-current"),
+    lblUpdateNew: document.getElementById("lbl-update-new"),
+    valUpdateNew: document.getElementById("val-update-new"),
+    lblUpdateNotes: document.getElementById("lbl-update-notes"),
+    valUpdateNotes: document.getElementById("val-update-notes"),
+    updateStatusText: document.getElementById("update-status-text"),
+    updateErrorText: document.getElementById("update-error-text"),
+    btnUpdateLater: document.getElementById("btn-update-later"),
+    btnUpdateManual: document.getElementById("btn-update-manual"),
+    btnUpdateNow: document.getElementById("btn-update-now"),
   };
 
   function t(key) {
@@ -349,6 +364,7 @@
     el.modalVaultAuth.classList.toggle("hidden", modalId !== "vaultAuth");
     el.modalVaultPicker.classList.toggle("hidden", modalId !== "vaultPicker");
     el.modalAbout.classList.toggle("hidden", modalId !== "about");
+    el.modalUpdate.classList.toggle("hidden", modalId !== "update");
     postToGo({ action: "modalState", open: true });
   }
 
@@ -361,6 +377,7 @@
     el.modalVaultAuth.classList.add("hidden");
     el.modalVaultPicker.classList.add("hidden");
     el.modalAbout.classList.add("hidden");
+    el.modalUpdate.classList.add("hidden");
     postToGo({ action: "modalState", open: false });
     reportChromeHeight();
   }
@@ -790,6 +807,44 @@
         case "openAbout":
           openModal("about");
           break;
+        case "openUpdate": {
+          const u = msg.update || {};
+          state.updateUrl = u.htmlUrl || "https://github.com/Riasoftapp/RiaBrowser-go/releases/latest";
+          el.updateModalTitle.textContent = t("UpdateTitle");
+          el.updateLeadText.textContent = u.writable === false ? t("UpdateNotWritable") : t("UpdateAvailable");
+          el.lblUpdateCurrent.textContent = t("UpdateCurrentVer");
+          el.valUpdateCurrent.textContent = "v" + (u.currentVersion || state.appVersion || "");
+          el.lblUpdateNew.textContent = t("UpdateNewVer");
+          el.valUpdateNew.textContent = "v" + (u.latestVersion || "");
+          el.lblUpdateNotes.textContent = t("UpdateNotes");
+          el.valUpdateNotes.textContent = u.releaseNotes || "-";
+          el.btnUpdateLater.textContent = t("UpdateBtnLater");
+          el.btnUpdateManual.textContent = t("UpdateBtnManual");
+          el.btnUpdateNow.textContent = t("UpdateBtnNow");
+          el.btnUpdateNow.disabled = false;
+          el.updateStatusText.classList.add("hidden");
+          el.updateErrorText.classList.add("hidden");
+          el.btnUpdateNow.classList.toggle("hidden", u.writable === false);
+          el.btnUpdateManual.classList.toggle("hidden", u.writable !== false);
+          openModal("update");
+          break;
+        }
+        case "updateStatus":
+          if (msg.busy) {
+            el.updateStatusText.textContent = msg.message || t("UpdateDownloading");
+            el.updateStatusText.classList.remove("hidden");
+            el.updateErrorText.classList.add("hidden");
+            el.btnUpdateNow.disabled = true;
+          } else {
+            el.updateStatusText.classList.add("hidden");
+            el.btnUpdateNow.disabled = false;
+            if (msg.error) {
+              el.updateErrorText.textContent = msg.error;
+              el.updateErrorText.classList.remove("hidden");
+              el.btnUpdateManual.classList.remove("hidden");
+            }
+          }
+          break;
         case "focusAddressBar":
           el.urlInput.focus();
           el.urlInput.select();
@@ -823,4 +878,12 @@
   }
 
   postToGo({ action: "ready" });
+
+  el.btnUpdateNow.addEventListener("click", () => {
+    postToGo({ action: "applyUpdate" });
+  });
+  el.btnUpdateManual.addEventListener("click", () => {
+    postToGo({ action: "openExternalUrl", url: state.updateUrl || "https://github.com/Riasoftapp/RiaBrowser-go/releases/latest" });
+    closeModal();
+  });
 })();

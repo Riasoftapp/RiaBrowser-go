@@ -1,6 +1,6 @@
 ﻿# RiaBrowser-go — WinRAR SFX Kurulum (Setup) ve Taşınabilir ZIP Üretim Betiği
 param(
-    [string]$Version = "1.2.2",
+    [string]$Version = "1.3.0",
     [switch]$SkipBuild
 )
 
@@ -73,5 +73,10 @@ try {
 
 $sItem = Get-Item -LiteralPath $setupOut
 $zItem = Get-Item -LiteralPath $zipOut
+$sumsOut = Join-Path $distDir ("RiaBrowser-v" + $Version + "-SHA256SUMS.txt")
+$sHash = (Get-FileHash -LiteralPath $setupOut -Algorithm SHA256).Hash.ToLowerInvariant()
+$zHash = (Get-FileHash -LiteralPath $zipOut -Algorithm SHA256).Hash.ToLowerInvariant()
+@("$zHash  $($zItem.Name)", "$sHash  $($sItem.Name)") | Set-Content -LiteralPath $sumsOut -Encoding ASCII
 Write-Host ("Setup EXE : {0} ({1} MB)" -f $sItem.FullName, [math]::Round($sItem.Length / 1MB, 2)) -ForegroundColor Green
 Write-Host ("Portable  : {0} ({1} MB)" -f $zItem.FullName, [math]::Round($zItem.Length / 1MB, 2)) -ForegroundColor Green
+Write-Host ("SHA256    : {0}" -f $sumsOut) -ForegroundColor Green

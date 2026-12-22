@@ -50,9 +50,9 @@ RiaBrowser is built for developers, intranet portals, and local web testing work
 
 Download the latest release binaries from **GitHub Releases**:
 
-- **Latest Release (Setup EXE + Portable ZIP):** [GitHub Releases → v1.2.2](https://github.com/Riasoftapp/RiaBrowser-go/releases/latest)
-  - `RiaBrowser-v1.2.2-Setup.exe` — WinRAR SFX installer (folder picker + Desktop & Start Menu shortcuts; preserves existing `RiaBrowser.ini` & `RiaBrowser.vault`)
-  - `RiaBrowser-v1.2.2-portable.zip` — Extract and run anywhere
+- **Latest Release (Setup EXE + Portable ZIP):** [GitHub Releases → v1.3.0](https://github.com/Riasoftapp/RiaBrowser-go/releases/latest)
+  - `RiaBrowser-v1.3.0-Setup.exe` — WinRAR SFX installer (folder picker + Desktop & Start Menu shortcuts; preserves existing `RiaBrowser.ini` & `RiaBrowser.vault`)
+  - `RiaBrowser-v1.3.0-portable.zip` — Extract and run anywhere (also used by built-in auto-updater)
 
 ## Quick Build / Hızlı Derleme
 

@@ -229,6 +229,32 @@
         <button id="btn-about-close" class="btn-primary" data-close-modal>Close</button>
       </div>
     </div>
+
+    <!-- Software Update Modal -->
+    <div id="modal-update" class="modal-card modal-sm hidden" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 id="update-modal-title">Software Update</h2>
+        <button class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body about-body">
+        <p id="update-lead-text" style="margin:0 0 10px 0;"></p>
+        <div class="info-list">
+          <div class="info-line"><span class="info-key" id="lbl-update-current">Current Version</span><span id="val-update-current"></span></div>
+          <div class="info-line"><span class="info-key" id="lbl-update-new">New Version</span><span id="val-update-new"></span></div>
+        </div>
+        <div style="margin-top:10px;">
+          <strong id="lbl-update-notes" style="font-size:12px;">Release Notes</strong>
+          <pre id="val-update-notes" style="margin:6px 0 0 0; padding:8px; max-height:140px; overflow:auto; background:#f4f6fa; border:1px solid #d5dce6; border-radius:4px; font-size:11.5px; white-space:pre-wrap; font-family:inherit;"></pre>
+        </div>
+        <div id="update-status-text" class="form-error hidden" style="margin-top:10px; color:#163b7a; background:#e8f1ff; padding:6px 8px; border-radius:4px;"></div>
+        <div id="update-error-text" class="form-error hidden" style="margin-top:10px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-update-later" class="btn-secondary" data-close-modal>Later</button>
+        <button id="btn-update-manual" class="btn-secondary hidden">Open Download Page</button>
+        <button id="btn-update-now" class="btn-primary">Update Now</button>
+      </div>
+    </div>
   </div>
 
   <script>/*__INLINE_JS__*/</script>

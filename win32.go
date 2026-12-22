@@ -143,6 +143,7 @@ const (
 	cmdToolsClearCache = 1022
 	cmdToolsOpenIni   = 1023
 	cmdHelpAbout      = 1031
+	cmdHelpCheckUpdate = 1032
 	cmdStarBase       = 2000
 	cmdPopupCloseTab  = 3001
 )
@@ -442,6 +443,8 @@ func buildClassicMenuBar(lm *LangManager, cfg AppConfig, isFullscreen bool) uint
 
 	// Help menu
 	helpMenu, _, _ := procCreatePopupMenu.Call()
+	appendMenuItem(helpMenu, MF_STRING, cmdHelpCheckUpdate, lm.T("MenuCheckUpdate"))
+	appendMenuSeparator(helpMenu)
 	appendMenuItem(helpMenu, MF_STRING, cmdHelpAbout, lm.T("MenuAbout"))
 	appendMenuItem(mainMenu, MF_POPUP, helpMenu, lm.T("MenuHelp"))
 

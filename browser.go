@@ -199,6 +199,9 @@ type BrowserApp struct {
 	chromeReady      bool
 	pendingToasts    []pendingToast
 	pendingVaultSave *VaultEntry
+	pendingUpdate    *ReleaseInfo
+	updateChecking   bool
+	startupUpdateRan bool
 
 	tabs         []*BrowserTab
 	activeTabID  int
@@ -748,6 +751,8 @@ func (app *BrowserApp) handleMenuCommand(cmdID int) {
 		app.clearCacheNow()
 	case cmdToolsOpenIni:
 		_ = shellExecute("open", "notepad.exe", app.iniPath)
+	case cmdHelpCheckUpdate:
+		app.checkForUpdatesAsync(true)
 	case cmdHelpAbout:
 		app.openModalInChrome("openAbout")
 	}
@@ -777,6 +782,10 @@ func (app *BrowserApp) handleChromeMessage(raw string) {
 			app.showToast(pt.Message, pt.Level)
 		}
 		app.pendingToasts = nil
+		if !app.startupUpdateRan {
+			app.startupUpdateRan = true
+			app.checkForUpdatesAsync(false)
+		}
 	case "chromeHeight":
 		if msg.Height > 0 && int32(msg.Height) != app.chromeHeight {
 			app.chromeHeight = int32(msg.Height)
@@ -1006,11 +1015,120 @@ func (app *BrowserApp) handleChromeMessage(raw string) {
 			app.syncUIState()
 			app.showToast(app.lang.T("VaultDeleted"), "ok")
 		}
+	case "applyUpdate":
+		app.applyPendingUpdateAsync()
 	case "openExternalUrl":
 		if msg.URL != "" {
 			_ = shellExecute("open", msg.URL, "")
 		}
 	}
+}
+
+func (app *BrowserApp) checkForUpdatesAsync(manual bool) {
+	if app.updateChecking {
+		return
+	}
+	app.updateChecking = true
+	if manual {
+		app.showToast(app.lang.T("UpdateChecking"), "ok")
+	}
+	go func() {
+		rel, err := FetchLatestRelease(RiaBrowserRepo, AppVersion, "-portable.zip")
+		app.dispatchUI(func() {
+			app.updateChecking = false
+			if err != nil {
+				if manual {
+					app.showToast(app.lang.T("UpdateCheckError")+err.Error(), "err")
+				}
+				return
+			}
+			cmp, cmpErr := CompareVersions(rel.Version, AppVersion)
+			if cmpErr != nil || cmp <= 0 {
+				if manual {
+					app.showToast(app.lang.T("UpdateUpToDate")+" (v"+AppVersion+")", "ok")
+				}
+				return
+			}
+			app.pendingUpdate = rel
+			writable := CheckDirWritable(app.exeDir)
+			app.modalOpen = true
+			app.layout()
+			app.syncUIState()
+			app.sendToChrome(map[string]any{
+				"type": "openUpdate",
+				"update": UpdateCheckResult{
+					Available:      true,
+					CurrentVersion: AppVersion,
+					LatestVersion:  rel.Version,
+					ReleaseNotes:   rel.Body,
+					HTMLURL:        rel.HTMLURL,
+					AssetName:      rel.AssetName,
+					DownloadURL:    rel.DownloadURL,
+					Sha256:         rel.Sha256,
+					Writable:       writable,
+				},
+			})
+			if app.chromeWV != nil {
+				app.chromeWV.Focus()
+			}
+		})
+	}()
+}
+
+func (app *BrowserApp) applyPendingUpdateAsync() {
+	rel := app.pendingUpdate
+	if rel == nil {
+		return
+	}
+	if !CheckDirWritable(app.exeDir) {
+		targetURL := rel.HTMLURL
+		if targetURL == "" {
+			targetURL = RiaBrowserReleasesURL
+		}
+		_ = shellExecute("open", targetURL, "")
+		app.showToast(app.lang.T("UpdateNotWritable"), "err")
+		return
+	}
+
+	app.sendToChrome(map[string]any{
+		"type":    "updateStatus",
+		"busy":    true,
+		"message": app.lang.T("UpdateDownloading"),
+	})
+
+	exePath, err := os.Executable()
+	if err != nil {
+		exePath = filepath.Join(app.exeDir, "RiaBrowser.exe")
+	}
+
+	go func() {
+		workDir := filepath.Join(os.TempDir(), "RiaBrowserUpdate")
+		stagingDir, dlErr := DownloadAndVerifyPortableZip(rel, workDir, "RiaBrowser/"+AppVersion)
+		if dlErr != nil {
+			app.dispatchUI(func() {
+				app.sendToChrome(map[string]any{
+					"type":    "updateStatus",
+					"busy":    false,
+					"error":   app.lang.T("UpdateFailed") + dlErr.Error(),
+				})
+			})
+			return
+		}
+
+		launchErr := PrepareAndLaunchUpdater(exePath, stagingDir, []string{"RiaBrowser.ini", "RiaBrowser.vault"})
+		app.dispatchUI(func() {
+			if launchErr != nil {
+				app.sendToChrome(map[string]any{
+					"type":  "updateStatus",
+					"busy":  false,
+					"error": app.lang.T("UpdateFailed") + launchErr.Error(),
+				})
+				return
+			}
+			app.saveWindowGeometry()
+			procPostMessageW.Call(app.hwnd, WM_CLOSE, 0, 0)
+		})
+	}()
 }
 
 func (app *BrowserApp) handleTabBridgeMessage(raw string) {
